@@ -1,85 +1,199 @@
-# Қорған — banking and fraud-warning demo
+<div align="center">
 
-Open **Qorghan.html** after extracting the ZIP. The standalone file embeds scripts, styles, synthetic directory and fitted model; no installation or Internet is required. Kazakh/Russian instructions are in BASTAU.md.
+# Қорған · Qorghan
 
-## Expanded banking home
+### Ақша жіберілмей тұрып іске қосылатын ИИ қорғанысы
 
-The home now starts with original illustrated story cards. Each opens a multi-slide reader with navigation to the corresponding product. Main card and deposit tiles, analytics, AI chat, credit products and dated official FX data are directly accessible.
+**ITU HACKATHON–2026 · Fintech · Банк ЦентрКредит кейсіне арналған прототип**
 
-- Deposits: open, top up, withdraw, close; all internal movements preserve total owned funds. Example 12% annual interest is a forecast only, not accrued cash.
-- Cash loans, mortgage and auto loans: calculators, example terms, consent, income-based demo eligibility, applications, explicit disbursement, schedules, installments and full repayment. These are not actual bank offers or credit decisions. The first down payment is an input to the calculation and is not debited.
-- Analytics: real local transfer totals, seven-day bars, current savings/debt and loan flows. Empty histories remain empty.
-- Receipts: completed-transfer-only documents with timestamp of the actual send event, sender/recipient, amount, zero fee, original card suffix, reference and explicit demo label. Standalone HTML download plus browser Print/Save as PDF.
-- FX: official NBRK snapshot on 2026-11-26 (USD 458.57, EUR 501.54, RUB 5.57, CNY 68.70 KZT per unit), converter and refresh. Source: https://nationalbank.kz/en/exchangerates/ezhednevnye-oficialnye-rynochnye-kursy-valyut . The source date remains visible; this is not a bank buy/sell quote. File-mode refresh may be blocked by CORS; the localhost server proxies the official RSS and preserves failure visibility.
+[Жылдам бастау](#жылдам-бастау) · [ИИ жұмысы](#ии-қалай-жұмыс-істейді) · [Демо](#демо-сценарийлер) · [Презентация](#презентация)
 
-## Visible AI and chat
+![Қорған презентациясының мұқабасы](docs/assets/presentation-cover.jpg)
 
-The local chat uses a supervised character-ngram centroid model trained on 107 labelled Kazakh/Russian examples across 12 intents. This is a **limited intent model, not a generative LLM**. It chooses factual responses populated from the current account, analytics, rates and transfer model explanation. Unknown/ambiguous topics ask for clarification. No invented account data, autonomous financial actions or fake live-model claims.
+**Қазақша / Русский** · **100 демо алушы** · **134 өткен тест** · **Офлайн жұмыс**
 
-The antifraud logistic model still scores each transfer; confirmation screens offer an AI explanation without showing risk percentages. A recent actual demo deposit closure now contributes a feature in addition to recipient signals.
+</div>
 
-Optional free-form OpenAI Responses API integration is implemented server-side. It requires OPENAI_API_KEY and OPENAI_MODEL, and the user must enable online mode in chat. Credentials are never exposed to the client. Provider errors fall back to explicitly labelled local replies. Live provider calls were not tested without a supplied credential; the adapter has mocked tests. See ONLINE_AI.md.
+## Идея
 
-## Client flow
+Алаяқ клиенттің аккаунтын бұзбай-ақ, оны ақшаны өзі аударуға көндіруі мүмкін. Телефон, құпиясөз және растау дұрыс болғанымен, шешім сырттан берілген нұсқаумен қабылданады.
 
-### Warning, then contextual AI assistance
+**Қорған аударымның алдында клиенттің қаржы тарихын, алушы белгілерін және жауаптарын бірге бағалайды.** Күмәнді жағдайда ақша жіберілмейді: клиент анық ескерту, түсіндірме және көмекке жүгіну жолын көреді.
 
-Every proposed transfer is evaluated by the fitted local logistic model before confirmation. The first Transfer click for amounts strictly above 100,000 KZT opens model analysis and three mandatory questions, even for repeat or explicitly saved recipients. Amounts at or below 100,000 KZT keep normal confirmation without mandatory questions when low risk. A small suspicious payment is still held. A large legitimate purchase is not automatically classified as fraud, but must complete the questionnaire. Presentation tools include four comparison scenarios: everyday transfer, car purchase, ordinary simulated call and suspicious coached call. A call-only flag does not increase the model score; this browser cannot detect or listen to actual phone calls.
+> Синтетикалық деректермен жұмыс істейтін хакатон прототипі. Нақты ақша аударылмайды. BCC жүйесіне интеграция немесе банктің ресми мақұлдауы бар деп мәлімдемейміз.
 
-All transfers are checked before money moves. Large transfers enter the contextual analysis-and-question screen immediately; smaller transfers use the dedicated pre-send review page. Historical pending large transfers must also complete the check before a final send button appears. Suspicious payments show a prominent warning with the actual contributing signals, an explicit "Money not sent" state, amount and recipient. There is no send button for a held transfer and no dismissible popup. Leaving or refreshing the page cannot send the payment; the review can be reopened from history. The safety conversation is pinned to that exact transfer, with its recipient and amount. Its analysis panel summarizes actual demo sender history, recipient incoming history, previous pair transfers and source availability. The model is rerun using available account and risk features when the check begins. Three structured questions ask about instructions, pressure and the recipient. Answers are persisted with the transfer and model reassessment events; denying pressure cannot remove existing recipient evidence. Confirmed safe-account, secrecy, coached urgency and guaranteed-profit situations apply explicit safety policy in addition to the model. These policies and question templates are not represented as generated LLM output.
+## Жылдам бастау
 
-The customer can also type a question in the same conversation. The trained local intent model provides scoped explanations; optional online LLM mode uses the existing server adapter with explicit opt-in. Neither local nor online chat can execute a payment, approve review or place a real bank call. Unrecognized local questions are explicitly limited; structured choices are used for risk updates. Actual online-provider calls still require credentials and have not been live-tested.
+### Орнатусыз ашу
 
-Support creates an idempotent **demo ticket** and puts the transfer into the presentation review queue, leaving balances untouched. The simulated analyst can inspect the customer's answers. Approval still requires a separate sender confirmation, with balance and card availability rechecked. A completed low-risk check can return to final confirmation without moving money. The ledger itself refuses any payment above 100,000 KZT until all three answers and a matching analysis snapshot are present. The snapshot binds the check to the transaction ID, sender, recipient, amount, route and source card; it cannot be reused for a different payment. Even analyst approval does not skip unanswered questions. New coercion evidence after approval returns the transfer to a hold. Chat context and questions remain tied to their original sender and transfer across page changes; switching accounts never displays another customer's conversation.
+1. **Code → Download ZIP** басып, архивті толық шығарыңыз.
+2. **[Qorghan.html](Qorghan.html)** файлын браузерде ашыңыз.
+3. **`demo` / `2026`** арқылы кіріңіз немесе жаңа демо аккаунт жасаңыз.
+4. **Карталар** бөліміне кіріп, картаны өзіңіз ашыңыз.
 
-`dist/guidance.js` contains this state machine and safety policies; it is bundled in both the server and standalone builds. Automated tests cover warning-before-chat, both languages, pinned context, question ordering, ownership, suspicious denials, normal purchase convenience, demo support, model reassessment and no automatic debits. This demonstrates behaviour on synthetic scenarios, not a measured real-world false-positive rate.
+Жаңа аккаунтқа **8 500 000 ₸ тест қаражаты** беріледі, карта автоматты ашылмайды. Офлайн файлға код, стильдер, демо клиенттер және модельдер бірге енгізілген.
 
-Create an account with a name and unique username, or use username `demo`, public demo code `2026`. New accounts have 8,500,000 KZT test credit and **no card**. Open a card explicitly from Cards. Each issued card receives a unique 16-digit synthetic number displayed on its face; each account has an assigned synthetic phone number in Profile.
+### Node.js арқылы
 
-Transfers offer two methods: phone or card number. Exact normalized lookup displays the recipient's full name before confirmation. Formatting spaces, parentheses and hyphens are accepted; phone prefixes +7, 7, 8 and ten-digit local form are normalized. Unknown numbers, self transfers and unavailable recipient cards are rejected. Card transfers recheck the same destination card at final confirmation. Removed card numbers are never reissued.
+**Node.js 20+** қажет. Қосымша пакеттерді орнату міндетті емес.
 
-Successful transfers debit and credit the two accounts in one saved wallet update. The sender and receiver see their own history. Transfers never automatically save contacts, including incoming transfers and repeat payments. The address book contains only explicitly saved people: use "Add to contacts" in the demo directory or on a completed receipt. Contacts can be removed from the Contacts page without deleting history or changing balances. Saving is per-account, idempotent, and never whitelists a recipient for risk checks. Existing history-derived contacts disappear from the address book; balances and records remain intact. Low-risk transfers have normal confirmation; suspicious ones show plain-language warnings, not risk scores. High-risk ones remain unsent pending the simulated review workflow. Approval alone never moves money.
-
-## 100 synthetic recipients
-
-The directory contains exactly 100 seeded recipient profiles, in addition to the main demo account and any user-created accounts. All identities are fictional. Test phones use a deliberately non-live `+7 (000)` pattern, and test cards begin with `0000`; these are not real bank/payment credentials. Directory search, ten-row pagination, phone/card transfer shortcuts and CSV export are available. `data/demo-clients.json` and `.csv` contain the initial dataset. CSV numeric columns should be imported as text to retain leading zeroes.
-
-Existing local balances and history are retained by directory migration. Cardless accounts remain cardless. Old cards receive synthetic numbers when needed. The prior personal demo identities were replaced with fictional profiles.
-
-## Development
-
-Node.js 20+; no dependency installation:
-
-```powershell
+```bash
+git clone https://github.com/SeilAitkul/Qorghan.git
+cd Qorghan
 npm start
 ```
 
-Open http://127.0.0.1:4173. Alternatively double-click Qorghan.html.
+Браузерде **[http://127.0.0.1:4173](http://127.0.0.1:4173)** ашыңыз.
 
-```powershell
-npm run train
-node scripts/train-chat.mjs
-node scripts/dataset.mjs
-node scripts/standalone.mjs
+GitHub репозиторий беті — сайттың жұмыс істеп тұрған мекенжайы емес. Жобаны жоғарыдағы тәсілдердің бірімен ашыңыз.
+
+## Сайтта не бар?
+
+| Бөлім | Жұмыс істейтін мүмкіндіктер |
+| :--- | :--- |
+| **Басты бет** | Ақпараттық стористер, карталар мен депозиттер, негізгі қызметтерге өту |
+| **Аккаунт және карталар** | Демо тіркелу, картаны өзіңіз ашу, негізгі карта таңдау, бұғаттау және жою |
+| **Аударымдар** | Телефон немесе карта нөмірімен іздеу; растауға дейін алушының аты-жөнін көрсету |
+| **Контактілер** | Тек клиент өзі сақтаған алушылар; аударымнан кейін автоматты қосылмайды |
+| **Депозиттер** | Ашу, толықтыру, ішінара ақша шығару және жабу |
+| **Кредит өнімдері** | Қолма-қол кредит, ипотека, автокредит; калькуляторлар, өтінім, демо беру және өтеу |
+| **Аналитика** | Аударымдар, жинақ пен қарыз, кредит/депозит оқиғаларының тарихы |
+| **ИИ көмекші** | Шот деректеріне негізделген жауаптар және нақты аударым бойынша түсіндірме |
+| **Валюталар** | Күні көрсетілген бағамдар, конвертер, сервер режимінде жаңарту әрекеті |
+| **Түбіртек** | Аяқталған аударымнан кейін; HTML жүктеу және браузер арқылы басып шығару / PDF сақтау |
+
+Анықтамалықта **100 ойдан құрастырылған адам** бар. Телефондар `+7 (000)` форматында, карталар `0000`-ден басталады. Бұл нақты төлем деректері емес.
+
+## Аударым қалай қорғалады?
+
+1. **Клиент алушыны, соманы және мақсатты енгізеді:** жеке аударым, көлік, үй, тауар/қызмет немесе инвестиция.
+2. **«Аудару» басылғанда талдау орындалады.** Ақша осы әрекеттен бірден шегерілмейді.
+3. **Қажет болса, толық экранда ескерту және үш сұрақ ашылады.** Әңгіме сол алушыға және сол сомаға байланыстырылған.
+4. **Қауіпсіз тексеруден кейін соңғы растау ұсынылады.** Күшті қауіп белгілері бар аударым тоқтап тұрады.
+5. **Ақша тек соңғы растауда қозғалады.** Баланс, карта және алушы қайта тексеріледі; сәтті операциядан кейін түбіртек шығады.
+
+| Жағдай | Клиент не көреді? |
+| :--- | :--- |
+| **100 000 ₸-ге дейін, тәуекелі төмен** | Қалыпты растау; міндетті үш сұрақ жоқ |
+| **100 000 ₸-ден жоғары** | ИИ талдауы және үш міндетті сұрақ; содан кейін соңғы растау |
+| **Кез келген сомада күшті қауіп белгісі бар** | «Ақша жіберілген жоқ» ескертуі, көмекші, демо қолдау өтінімі |
+
+**100 000 ₸ — демонстрациялық баптау**, заң талабы немесе BCC-тің ресми лимиті емес. Контактіге сақтау тексеруді айналып өтуге мүмкіндік бермейді. Ірі қалыпты аударым да сұрақтардан өтеді, бірақ сома немесе жаңа алушының өзі жоғары тәуекелмен бұғаттауға жеткіліксіз.
+
+## ИИ қалай жұмыс істейді?
+
+| Қабат | Нақты іске асырылғаны | Міндеті |
+| :--- | :--- | :--- |
+| **Тәуекел моделі** | Синтетикалық деректерде үйретілген логистикалық регрессия | Аударым мен алушы белгілерінің үйлесімін бағалау |
+| **Қаржы контексті** | Шот оқиғалары және ашық қауіпсіздік ережелері | Кредит, депозит және қысым белгілерін бірге қарастыру |
+| **Жергілікті чат** | 107 қазақша/орысша мысал, 12 ниет санаты, таңбалық n-граммалар | Сұрақтың ниетін танып, нақты шот деректерімен түсіндіру |
+| **Онлайн LLM — қосымша** | Серверлік OpenAI Responses API адаптері | Клиент өзі қосқанда еркін мәтінді әңгіме жүргізу |
+
+**Жергілікті чат — генеративті LLM емес.** Ол үйретілген ниет моделін және деректермен толтырылатын жауаптарды пайдаланады; түсініксіз сұрақта нақтылау сұрайды.
+
+Тәуекел моделі **12 000** синтетикалық оқыту мысалында үйретілген; **3 000** валидация және **4 000** бөлек синтетикалық тест мысалы бар. Бұл нақты банктегі анықтау дәлдігінің дәлелі емес.
+
+Онлайн LLM әдепкіде өшірулі. Оған жеке API кілті, қолжетімді модель және клиенттің қосуы қажет. Нақты провайдермен шақыру кілтсіз тексерілмеген; адаптер тесттерінде жауаптар имитацияланған. **[Қосу нұсқаулығы](ONLINE_AI.md).**
+
+**Чат ақша жібермейді, тоқтатылған аударымды мақұлдамайды және банкке нақты қоңырау шалмайды.**
+
+### Аналитик қандай деректерді пайдаланады?
+
+- **Кредит:** өтінім күні, ақшаның нақты түскен уақыты, мәртебе және қалған қарыз. Мақұлданған, бірақ берілмеген кредит ақша түсті деп есептелмейді.
+- **Депозит:** қазіргі қалдық, ашу, толықтыру, шығару және жабу оқиғалары.
+- **Аударымдар:** сома, алушы, бұрынғы операциялар, қолжетімді қаражат және карта күйі.
+- **Алушы белгілері:** демодағы кіріс қозғалысы және тәуекел сигналдары; сыртқы банк деректері симуляцияланған.
+- **Клиент жауаптары:** біреу нұсқау беріп жатыр ма, асықтыру/құпия ұстау талабы бар ма, сатып алу туралы не белгілі?
+
+Соңғы **24 сағаттағы** кредиттен түскен немесе депозиттен шығарылған қаражат қысым/нұсқау белгісімен бірге бағаланады. Қаржы қозғалысының өзі автоматты тоқтатуға негіз болмайды. «Көлік аламын» деген жауап күшті қауіп белгілерін жоймайды.
+
+Браузер нақты телефон қоңырауын тыңдамайды және анықтамайды. Клиенттің «құжаттарды тексердім» жауабы банк жүргізген тексеру болып саналмайды.
+
+## Демо-сценарийлер
+
+Карта ашқаннан кейін **Демо құралдары** бөліміндегі сценарийлерді салыстырыңыз.
+
+| Сценарий | Не байқалады? | Күтілетін әрекет |
+| :--- | :--- | :--- |
+| **Күнделікті аударым** | Аз сома, қосымша қауіп жоқ | Қалыпты растау |
+| **Көлік сатып алу** | Ірі сома, жаңа алушы; клиент өзі шешкен, қысым жоқ | Талдау және сұрақтардан кейін соңғы растауға өту |
+| **Қалыпты қоңырау** | Қоңырау сигналы ғана бар | Қоңыраудың өзі тәуекелді көтермейді |
+| **Күмәнді қоңырау** | Нұсқау/қысым немесе күшті алушы белгілері | Ақша жіберілмейді; ескерту және көмек ұсынылады |
+
+### Бірдей ақша, екі түрлі жағдай
+
+Мысал: **1 000 000 ₸** кредит түсті, депозиттен **800 000 ₸** шығарылды, депозитте **1 200 000 ₸** қалды. Клиент **1 000 000 ₸** аударғысы келеді.
+
+- **«Көлікті өзім таңдадым, ешкім асықтырмайды».** Өзге күшті қауіп белгілері болмаса, сұрақтардан кейін соңғы растау қолжетімді.
+- **«Телефондағы адам қазір аударуымды сұрады».** Жақындағы қаржы қозғалысы нұсқау/қысым белгісімен бірге бағаланып, қосымша тексеруге әкеледі.
+
+Қолдау батырмасы **демо өтінім** ашады. Аналитиктің демо мақұлдауы да ақшаны автоматты жібермейді: клиенттің соңғы растауы қажет.
+
+## Презентация
+
+**12 слайд, қазақша.** Мәселе, өнім, ИИ жұмысы, клиент жолы, екі салыстырмалы оқиға, тексерулер және пилотқа қажет жұмыстар қамтылған. Әр слайдтың жазбаларында қорғауға арналған мәтін бар.
+
+- **[PowerPoint файлын жүктеу](docs/presentation/Qorghan-presentation.pptx?raw=true)**
+- **[Презентация папкасы](docs/presentation/)**
+- **[ChatGPT-та ашу](https://chatgpt.com/space/page_5443e96e68f48191b5fa4eec548f0da2)** — тиісті аккаунтпен кіру қажет болуы мүмкін.
+
+Жоғарыдағы сурет — презентация мұқабасы, сайт интерфейсінің скриншоты емес.
+
+## Технологиялар және құрылым
+
+**HTML · CSS · JavaScript · Node.js · Logistic regression · Character n-grams · localStorage · JSON / CSV**
+
+| Жол | Мазмұны |
+| :--- | :--- |
+| [`Qorghan.html`](Qorghan.html) | Орнатусыз ашылатын толық офлайн нұсқа |
+| [`dist/app.js`](dist/app.js) | Экрандар, тілдер және әрекет өңдегіштері |
+| [`dist/engine.js`](dist/engine.js) | Тәуекел моделін қолдану |
+| [`dist/financial-context.js`](dist/financial-context.js) | Кредит/депозит тарихы және қаржы контексті |
+| [`dist/guidance.js`](dist/guidance.js) | Сұрақтар, тексеру күйі және қауіпсіздік ережелері |
+| [`dist/wallet.js`](dist/wallet.js) | Шоттар, аударымдар, алушы іздеу және контактілер |
+| [`dist/products.js`](dist/products.js) | Депозиттер мен кредиттер |
+| [`dist/chat-core.js`](dist/chat-core.js) | Жергілікті чат моделін қолдану |
+| [`scripts/`](scripts/) | Сервер, оқыту, датасет және офлайн файл жинау |
+| [`data/`](data/) | Демо клиенттер мен оқыту мысалдары |
+| [`tests/`](tests/) | Функционалдық тесттер |
+| [`docs/`](docs/) | Презентация және техникалық түсіндірме |
+
+## Әзірлеу және тексеру
+
+```bash
+# Тесттер
 npm test
+
+# Тәуекел моделін үйрету
+npm run train
+
+# Жергілікті чат моделін үйрету
+node scripts/train-chat.mjs
+
+# Демо клиенттерді JSON/CSV түрінде шығару
+node scripts/dataset.mjs
+
+# Өзгерістерден кейін офлайн HTML-ді қайта жинау
+node scripts/standalone.mjs
 ```
 
-Sources: `dist/app.js` (screens and events), `style.css`, `people.js` (synthetic data/formatting), `bank.js` (card issuance), `wallet.js` (ledger, lookup and contacts), `engine.js` (model/policy), `products.js` (deposits/loans), `rates.js`, `chat-core.js` / `chat-model.js`, and `receipt.js`. Standalone HTML must be rebuilt after changes. The JSON/CSV dataset is an export of the same deterministic directory used by the application; live account changes are stored in browser storage.
+Соңғы жергілікті тексеруде **134 тест өтті, 0 қате**. Олар баланс қауіпсіздігін, екі аударым тәсілін, алушыны тексеруді, сұрақтарды айналып өте алмауды, қаржы контекстін, контактілерді, түбіртектерді және екі тілді қамтиды. Бұл функционалдық тексерулер; нақты алаяқтықты анықтау пайызы емес.
 
-## AI and boundaries
+## Шектеулер және келесі қадам
 
-### Financial context and purchase intent
+- Шоттар, авторизация, карталар және аналитик рөлі — **жергілікті демонстрация**. `demo / 2026` өндірістік қорғаныс емес.
+- Деректер браузерде сақталады. Бірнеше құрылғыға ортақ банк базасы және өндірістік транзакциялық сервер жоқ.
+- Модельдер синтетикалық деректерде үйретілген. Нақты банктегі жалған тоқтату үлесі әлі өлшенбеген.
+- Қоңырау, банк және сыртқы алушы сигналдары симуляцияланған; нақты банкке немесе кредиттік бюроға қосылмаған.
+- Кредит мөлшерлемелері, депозит болжамдары және демо шешімдер нақты банк ұсынысы емес. Депозит пайызы тек болжам ретінде көрсетіледі.
+- Бағамдарда дерек күні көрсетіледі; олар банктің сатып алу/сату бағасы емес. Жаңарту қолжетімсіз болса, ескі күн жасырылмайды.
 
-`dist/financial-context.js` reads the sender's actual demo products and product-event ledger. It separates loan application timestamps from recorded disbursement timestamps, includes approved/declined/active/closed loans without inventing issuance dates, reports current deposit balances, and retains the full account-scoped product timeline (opening, top-up, withdrawal, closure, loan receipt and repayments). The recent-funding window is 24 hours; future events and other customers' events are excluded. A recently approved but undisbursed loan contributes no funding.
+**Пилотқа қажет:** қауіпсіз серверлік авторизация, транзакциялық сақтау, рұқсат етілген банк интеграциялары, анонимделген нақты деректермен бағалау және клиенттермен ыңғайлылық тесті.
 
-The fitted transaction model is augmented by an explicit context policy, not a newly trained loan model. Recent borrowing or deposit withdrawal alone never causes a hard hold. Funding of at least `min(100000, max(100, transferAmount * 0.25))` in the past 24 hours combined with coaching or reported pressure requires review. The analysis explains that these events occurred close together; it does not claim to trace the exact origin of fungible money. Existing recipient evidence and previous holds cannot be cleared by claiming a purchase.
+**Негізгі өлшемдер:** адал аударымды қате тоқтату үлесі, тіркелген жалған дабыл деңгейіндегі анықтау, PR-AUC, шешім уақытының p95 көрсеткіші, алдын алынған шығын мен араласу құнының айырмасы. Нақты нәтижелер пайда болғанда ғана жарияланады.
 
-The transfer form asks for purpose: personal, car, home, goods/services or investment. Car/home purposes adapt the third question to ask about the property and seller's documents. Independent initiation, no pressure and a self-reported checked purchase yield a clearly labelled customer-reported purchase context. This is not bank verification of documents or certainty about intent. The same recent funding with phone instructions produces a hold in the tested scenario. Large legitimate car/home purchases can reach final confirmation after the mandatory questions without analyst review when other strong signals are absent.
+---
 
-The Analytics page shows the full loan/deposit timeline. The transfer's AI analysis shows a compact financial summary with expandable dates and events. Local chat can explain these actual account facts; opted-in online chat receives a minimal financial summary including dates and amounts, without account/card numbers or deposit names. No external banking or credit-bureau data is available. Financial state changes invalidate a completed large-transfer check; resuming an old chat refreshes its snapshot and requires answers again.
+**Нұсқаулықтар:** [Қазақша / орысша бастау](BASTAU.md) · [Онлайн ИИ қосу](ONLINE_AI.md) · [Толық техникалық сипаттама](docs/TECHNICAL.md)
 
-The local logistic-regression weights are fitted on 12,000 synthetic training rows, 3,000 validation rows and 4,000 separate synthetic test rows (seed 11262026). This models a synthetic generator, not independently validated real fraud behaviour. By default no LLM or remote AI service is called. Optional online chat is documented above. Bank, recipient and call signals are simulated. A large amount or new recipient alone is insufficient for a high-risk hold.
-
-All authentication, accounts, cards, transactions and reviewer roles are local demonstrations. The public code 2026 is not secure authentication. There is no server/database service, actual bank integration or shared multi-device account access. Local storage is editable; tab synchronization is best-effort, not a transactional production ledger. Do not enter real payment credentials. Production requires authenticated backend accounts, transactional persistence, bank integrations and independent model validation.
-
-Automated Node tests cover registration/manual card issuance, unique directory data, exact number lookup, both transfer methods, contact creation, recipient-card rechecks, balance safety, review transitions, simulated form handlers and both interface languages. Browser visual inspection was unavailable in this environment. No official BCC partnership or endorsement is claimed.
+**Қорған: күмәнді жағдайда ақша кетпей тұрып әрекет ету.**
