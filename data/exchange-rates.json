@@ -1,0 +1,11 @@
+{
+  "date": "2026-11-26",
+  "source": "https://nationalbank.kz/en/exchangerates/ezhednevnye-oficialnye-rynochnye-kursy-valyut",
+  "rates": {
+    "KZT": 1,
+    "USD": 458.57,
+    "EUR": 501.54,
+    "CNY": 68.7,
+    "RUB": 5.57
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "version": "synthetic-logistic-v1",
+  "type": "logistic_regression",
+  "features": [
+    "amountRatio",
+    "newRecipient",
+    "depositClosed",
+    "fanIn",
+    "rapidOut",
+    "recipientRisk",
+    "coaching",
+    "appSwitches",
+    "repeatAttempts"
+  ],
+  "bias": -4.078028403926669,
+  "weights": [
+    0.39478607753378403,
+    0.44277612437223085,
+    0.6517204856283769,
+    0.7752508216743381,
+    1.700809544443637,
+    4.685571445703197,
+    2.2039509960493104,
+    0.05736945610855142,
+    0.3188183512058484
+  ],
+  "trainCount": 12000,
+  "validationCount": 3000,
+  "testCount": 4000,
+  "seed": 11262026,
+  "notice": "Synthetic demonstration only. Labels generated probabilistically; not validated on banking data.",
+  "benchmark": {
+    "targetFpr": 0.05,
+    "results": {
+      "rules": {
+        "threshold": 0.48257992483493006,
+        "tp": 357,
+        "fp": 135,
+        "tn": 2842,
+        "fn": 666,
+        "recall": 0.3489736070381232,
+        "fpr": 0.04534766543500168,
+        "precision": 0.725609756097561
+      },
+      "transaction": {
+        "threshold": 0.5835960538016162,
+        "tp": 96,
+        "fp": 157,
+        "tn": 2820,
+        "fn": 927,
+        "recall": 0.093841642228739,
+        "fpr": 0.05273765535774269,
+        "precision": 0.3794466403162055
+      },
+      "qorghan": {
+        "threshold": 0.552426627332808,
+        "tp": 555,
+        "fp": 155,
+        "tn": 2822,
+        "fn": 468,
+        "recall": 0.5425219941348973,
+        "fpr": 0.05206583809203896,
+        "precision": 0.7816901408450704
+      }
+    },
+    "positive": 1023,
+    "negative": 2977
+  }
+}

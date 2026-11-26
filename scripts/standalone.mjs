@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+const read=n=>fs.readFileSync(new URL('../dist/'+n,import.meta.url),'utf8');
+const css=read('style.css').replace(/^@import[^;]+;/,'');
+const engine=['engine.js','financial-context.js','people.js','bank.js','wallet.js','guidance.js','products.js','rates.js','chat-core.js','chat-model.js','receipt.js'].map(n=>read(n).replace(/^import[^\n]+\n/gm,'').replace(/export /g,'')).join('\n');
+let app=read('app.js').replace(/^import[^\n]+\n/gm,'');
+const start=app.lastIndexOf('try{const res=await fetch');
+if(start<0)throw Error('Expected model loading entrypoint');
+app=app.slice(0,start)+'model='+read('model.json')+';render();';
+const html=read('index.html').replace('<link rel="stylesheet" href="./style.css">',()=>'<style>'+css+'</style>').replace('href="./favicon.svg"',()=> 'href="data:image/svg+xml,'+encodeURIComponent(read('favicon.svg'))+'"').replace('<script type="module" src="./app.js"></script>',()=>'<script type="module">'+engine+'\n'+app+'</script>');
+fs.writeFileSync(new URL('../dist/offline.html',import.meta.url),html);console.log('Offline demo generated');
+fs.writeFileSync(new URL('../Qorghan.html',import.meta.url),html);
